@@ -94,7 +94,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if (currentFilePath) {
       console.log('📌 Current file:', currentFilePath);
-      document.title = `MarkFlow - ${currentFilePath.split('/').pop()}`;
+      document.title = `MarkFlow - ${currentFilePath}`;
     } else {
       document.title = 'MarkFlow';
     }

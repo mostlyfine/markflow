@@ -55,6 +55,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.removeListener('load-file-from-cli', handler);
     };
   },
+  // File auto-reload event triggered by external file changes
+  onFileAutoReload: (
+    callback: (data: { filePath: string; content: string }) => void
+  ) => {
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      data: { filePath: string; content: string }
+    ) => callback(data);
+    ipcRenderer.on('file-auto-reload', handler);
+    return () => {
+      ipcRenderer.removeListener('file-auto-reload', handler);
+    };
+  },
   // Open external URLs
   openExternal: (url: string): Promise<boolean> =>
     ipcRenderer.invoke('open-external', url),
@@ -76,6 +89,9 @@ export interface ElectronAPI {
   onFileReload: (callback: () => void) => void | (() => void);
   onToggleSettings: (callback: () => void) => void | (() => void);
   onFileOpenFromCLI: (
+    callback: (data: { filePath: string; content: string }) => void
+  ) => void | (() => void);
+  onFileAutoReload?: (
     callback: (data: { filePath: string; content: string }) => void
   ) => void | (() => void);
   openExternal: (url: string) => Promise<boolean>;

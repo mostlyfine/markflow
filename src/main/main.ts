@@ -1,9 +1,11 @@
 import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from 'electron';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { statSync, watch } from 'fs';
 import { readFile } from 'fs/promises';
 import { resolve as resolvePath } from 'path';
 import { ConfigStore, setupConfigHandlers } from './config.js';
+import { createFileAutoReloader, readOpenedFile } from './file-auto-reloader.js';
 import { buildMenuTemplate } from './menu.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,6 +15,19 @@ let mainWindow: BrowserWindow | null = null;
 const configStore = new ConfigStore();
 let initialFilePath: string | null = null;
 let currentFilePath: string | null = null;
+const fileAutoReloader = createFileAutoReloader({
+  watch,
+  readFile,
+  statSync,
+  onReload: (loadedFile) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('file-auto-reload', loadedFile);
+    }
+  },
+  onError: (error) => {
+    console.error('Auto-reload error:', error);
+  },
+});
 
 // Set the app name for the macOS menu bar
 app.name = 'MarkFlow';
@@ -85,6 +100,7 @@ function createWindow(): void {
   mainWindow.on('unmaximize', saveWindowState);
 
   mainWindow.on('closed', () => {
+    fileAutoReloader.stopWatching();
     mainWindow = null;
   });
 }
@@ -112,17 +128,7 @@ ipcMain.handle('reload-file', async () => {
   }
 
   try {
-    // Enforce a 10 MB size limit
-    const fs = await import('fs');
-    const stats = fs.statSync(currentFilePath);
-    const MAX_FILE_SIZE = 10 * 1024 * 1024;
-
-    if (stats.size > MAX_FILE_SIZE) {
-      throw new Error('File is too large (max 10MB)');
-    }
-
-    const content = await readFile(currentFilePath, 'utf-8');
-    return { filePath: currentFilePath, content };
+    return await readOpenedFile(currentFilePath, { readFile, statSync });
   } catch (error) {
     console.error('File reload error:', error);
     throw error;
@@ -156,18 +162,10 @@ ipcMain.handle('select-file', async () => {
   const filePath = result.filePaths[0];
 
   try {
-    // Enforce a 10 MB size limit
-    const fs = await import('fs');
-    const stats = fs.statSync(filePath);
-    const MAX_FILE_SIZE = 10 * 1024 * 1024;
-
-    if (stats.size > MAX_FILE_SIZE) {
-      throw new Error('File is too large (max 10MB)');
-    }
-
-    const content = await readFile(filePath, 'utf-8');
+    const loadedFile = await readOpenedFile(filePath, { readFile, statSync });
     currentFilePath = filePath;
-    return { filePath, content };
+    fileAutoReloader.watchFile(filePath);
+    return loadedFile;
   } catch (error) {
     console.error('File read error:', error);
     throw error;
@@ -197,15 +195,12 @@ async function loadFileFromCLI(
   try {
     const absolutePath = resolvePath(filePath);
     console.log('📄 Loading file from CLI:', absolutePath);
-
-    const content = await readFile(absolutePath, 'utf-8');
+    const loadedFile = await readOpenedFile(absolutePath, { readFile, statSync });
     currentFilePath = absolutePath;
+    fileAutoReloader.watchFile(absolutePath);
 
     // Send file contents to the renderer process
-    window.webContents.send('load-file-from-cli', {
-      filePath: absolutePath,
-      content: content,
-    });
+    window.webContents.send('load-file-from-cli', loadedFile);
   } catch (error) {
     console.error('Failed to load file from CLI:', error);
     dialog.showErrorBox(
@@ -255,6 +250,7 @@ app.whenReady().then(() => {
  * Quit the app when every window closes (except on macOS).
  */
 app.on('window-all-closed', () => {
+  fileAutoReloader.stopWatching();
   // On non-macOS platforms, quit immediately
   if (process.platform !== 'darwin') {
     app.quit();

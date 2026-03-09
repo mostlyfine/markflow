@@ -9,6 +9,7 @@ interface ElectronCallbacks {
   fileOpen?: () => void;
   fileReload?: () => void;
   fileOpenFromCLI?: (data: { filePath: string; content: string }) => void;
+  fileAutoReload?: (data: { filePath: string; content: string }) => void;
 }
 
 const flushPromises = async () => {
@@ -104,7 +105,14 @@ const renderApp = async () => {
     onFileOpenFromCLI: cb => {
       callbacks.fileOpenFromCLI = cb;
     },
+    onFileAutoReload: cb => {
+      callbacks.fileAutoReload = cb;
+    },
     openExternal: vi.fn(),
+  } as Window['electronAPI'] & {
+    onFileAutoReload: (
+      callback: (data: { filePath: string; content: string }) => void,
+    ) => void;
   };
 
   const rootElement = window.document.getElementById('root');
@@ -232,6 +240,46 @@ describe('Scroll reset behavior', () => {
 
     expect(appContainer.scrollTop).toBe(0);
     expect(scrollPositions.at(-1)).toBe(0);
+
+    await act(async () => {
+      root.unmount();
+    });
+
+    restoreGlobals();
+  });
+
+  it('scrolls to top after auto-reloading a watched file', async () => {
+    const {
+      window,
+      appContainer,
+      callbacks,
+      scrollPositions,
+      flushAll,
+      root,
+      resolveWelcome,
+      restoreGlobals,
+    } = await renderApp();
+
+    await act(async () => {
+      resolveWelcome();
+      callbacks.fileOpen?.();
+    });
+    await flushAll();
+
+    appContainer.scrollTop = 220;
+
+    await act(async () => {
+      callbacks.fileAutoReload?.({
+        filePath: '/path/to/file.md',
+        content: '# Updated externally',
+      });
+    });
+    await flushAll();
+
+    expect(appContainer.scrollTop).toBe(0);
+    expect(scrollPositions.at(-1)).toBe(0);
+    expect(window.document.title).toBe('MarkFlow - /path/to/file.md');
+    expect(appContainer.textContent).toContain('Updated externally');
 
     await act(async () => {
       root.unmount();

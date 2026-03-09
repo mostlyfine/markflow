@@ -168,6 +168,15 @@ const App: React.FC = () => {
       if (disposer) disposers.push(disposer);
     }
 
+    // Auto-reload files when the main process detects external changes
+    if (window.electronAPI?.onFileAutoReload) {
+      const disposer = window.electronAPI.onFileAutoReload((data) => {
+        console.log('♻️ File auto-reloaded:', data.filePath);
+        applyLoadedContent(data.content, data.filePath);
+      });
+      if (disposer) disposers.push(disposer);
+    }
+
     return () => {
       disposers.forEach((dispose) => dispose());
     };

@@ -12,6 +12,7 @@ Electron-based Markdown viewer with first-class GitHub Flavored Markdown (GFM) s
 - ✅ Launch with files specified via the CLI
 - ✅ Custom CSS overrides
 - ✅ File reload shortcut (Cmd+R / Ctrl+R)
+- ✅ Auto-reload when an opened file changes on disk
 - ✅ Drag-and-drop file loading
 
 ## Development

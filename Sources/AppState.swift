@@ -14,7 +14,7 @@ final class AppState: ObservableObject {
     func openFile(url: URL) {
         loadContent(from: url)
         fileURL = url
-        NSApp.mainWindow?.title = url.path
+        NSApp.mainWindow?.title = url.lastPathComponent
         startWatching(url: url)
     }
 

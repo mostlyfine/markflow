@@ -7,7 +7,66 @@ final class AppState: ObservableObject {
     @Published var markdownSource: String = ""
     @Published var fileURL: URL?
 
+    private var fileWatcher: DispatchSourceFileSystemObject?
+
     var fileName: String { fileURL?.lastPathComponent ?? "" }
+
+    func openFile(url: URL) {
+        loadContent(from: url)
+        fileURL = url
+        NSApp.mainWindow?.title = url.lastPathComponent
+        startWatching(url: url)
+    }
+
+    func reload() {
+        guard let url = fileURL else { return }
+        loadContent(from: url)
+    }
+
+    private func loadContent(from url: URL) {
+        do {
+            markdownSource = try String(contentsOf: url, encoding: .utf8)
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "ファイルを読み込めませんでした"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
+    }
+
+    private func startWatching(url: URL) {
+        stopWatching()
+        let fd = open(url.path, O_EVTONLY)
+        guard fd >= 0 else { return }
+
+        let source = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: fd,
+            eventMask: [.write, .rename, .delete],
+            queue: .main
+        )
+        source.setEventHandler { [weak self, weak source] in
+            guard let self else { return }
+            let flags = source?.data ?? []
+            if flags.contains(.rename) || flags.contains(.delete) {
+                // vim等の atomic write に対応：ファイルが置き換えられたら再監視
+                self.stopWatching()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.reload()
+                    self.startWatching(url: url)
+                }
+            } else {
+                self.reload()
+            }
+        }
+        source.setCancelHandler { close(fd) }
+        source.resume()
+        fileWatcher = source
+    }
+
+    private func stopWatching() {
+        fileWatcher?.cancel()
+        fileWatcher = nil
+    }
 
     func openFile() {
         let panel = NSOpenPanel()
@@ -22,16 +81,6 @@ final class AppState: ObservableObject {
         panel.title = "Markdownファイルを開く"
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
-
-        do {
-            markdownSource = try String(contentsOf: url, encoding: .utf8)
-            fileURL = url
-            NSApp.mainWindow?.title = url.lastPathComponent
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = "ファイルを読み込めませんでした"
-            alert.informativeText = error.localizedDescription
-            alert.runModal()
-        }
+        openFile(url: url)
     }
 }

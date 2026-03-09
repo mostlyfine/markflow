@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(swift build:*)",
-      "Bash(chmod +x:*)"
+      "Bash(chmod +x:*)",
+      "Bash(grep:*)"
     ]
   }
 }

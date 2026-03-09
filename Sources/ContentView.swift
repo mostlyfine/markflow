@@ -1,7 +1,9 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @EnvironmentObject private var appState: AppState
+    @State private var isTargeted = false
 
     var body: some View {
         Group {
@@ -10,11 +12,41 @@ struct ContentView: View {
             } else {
                 MarkdownWebView(
                     markdown: appState.markdownSource,
-                    baseURL: appState.fileURL?.deletingLastPathComponent()
+                    baseURL: appState.fileURL?.deletingLastPathComponent(),
+                    onFileDrop: { url in appState.openFile(url: url) },
+                    onTargetChanged: { isTargeted = $0 }
                 )
             }
         }
         .frame(minWidth: 700, minHeight: 500)
+        .overlay {
+            if isTargeted {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(Color.purple, lineWidth: 3)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.purple.opacity(0.08)))
+                    .overlay {
+                        VStack(spacing: 12) {
+                            Image(systemName: "arrow.down.doc")
+                                .font(.system(size: 48))
+                                .foregroundStyle(.purple)
+                            Text("ここにドロップ")
+                                .font(.title2)
+                                .foregroundStyle(.purple)
+                        }
+                    }
+            }
+        }
+        .onDrop(of: [.fileURL], isTargeted: $isTargeted) { providers in
+            guard let provider = providers.first else { return false }
+            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier) { item, _ in
+                guard let data = item as? Data,
+                      let url = URL(dataRepresentation: data, relativeTo: nil),
+                      ["md", "markdown", "mdown"].contains(url.pathExtension.lowercased())
+                else { return }
+                DispatchQueue.main.async { appState.openFile(url: url) }
+            }
+            return true
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -34,6 +66,9 @@ struct ContentView: View {
             Text("Markdownファイルを開く")
                 .font(.title2)
                 .foregroundStyle(.secondary)
+            Text("ファイルをここにドラッグ＆ドロップ、または")
+                .font(.callout)
+                .foregroundStyle(.tertiary)
             Button("ファイルを選択...") {
                 appState.openFile()
             }

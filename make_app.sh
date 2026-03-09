@@ -8,10 +8,6 @@ BUNDLE="${DIST_DIR}/${APP_NAME}.app"
 echo "▶ Building release..."
 swift build -c release
 
-echo "▶ Generating icon..."
-swift create_icon.swift
-iconutil -c icns AppIcon.iconset -o AppIcon.icns
-
 echo "▶ Assembling ${BUNDLE}..."
 rm -rf "${DIST_DIR}"
 mkdir -p "${BUNDLE}/Contents/MacOS"

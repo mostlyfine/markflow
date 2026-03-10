@@ -26,7 +26,7 @@ struct MarkFlowApp: App {
             }
             CommandGroup(after: .newItem) {
                 Button("再読み込み") { focusedAppState?.reload() }
-                    .keyboardShortcut("r", modifiers: .control)
+                    .keyboardShortcut("r", modifiers: .command)
                     .disabled(focusedAppState?.fileURL == nil)
             }
         }

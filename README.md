@@ -74,7 +74,8 @@ Or drag `dist/MarkFlow.app` into `/Applications`.
 | Shortcut | Action |
 |----------|--------|
 | `⌘ O` | Open a file |
-| `⌃ R` | Reload the current file |
+| `⌘ T` | Open a new tab |
+| `⌘ R` | Reload the current file |
 
 ---
 

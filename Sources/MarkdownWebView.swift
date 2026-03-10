@@ -50,6 +50,7 @@ final class DroppableWKWebView: WKWebView {
 
 struct MarkdownWebView: NSViewRepresentable {
     let markdown: String
+    var css: String? = nil
     let baseURL: URL?
     var onFileDrop: ((URL) -> Void)? = nil
     var onTargetChanged: ((Bool) -> Void)? = nil
@@ -72,7 +73,7 @@ struct MarkdownWebView: NSViewRepresentable {
     func updateNSView(_ webView: DroppableWKWebView, context: Context) {
         webView.onFileDrop = onFileDrop
         webView.onTargetChanged = onTargetChanged
-        let html = HTMLRenderer.render(markdown: markdown)
+        let html = HTMLRenderer.render(markdown: markdown, css: css)
         guard html != context.coordinator.lastRenderedHTML else { return }
         context.coordinator.lastRenderedHTML = html
         webView.loadHTMLString(html, baseURL: baseURL)

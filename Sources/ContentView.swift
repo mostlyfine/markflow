@@ -20,6 +20,7 @@ struct ContentView: View {
             } else {
                 MarkdownWebView(
                     markdown: appState.markdownSource,
+                    css: appState.effectiveCSS,
                     baseURL: appState.fileURL?.deletingLastPathComponent(),
                     onFileDrop: { url in appState.openFile(url: url) },
                     onTargetChanged: { isTargeted = $0 }

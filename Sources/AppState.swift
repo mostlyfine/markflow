@@ -8,11 +8,24 @@ final class AppState: ObservableObject {
 
     @Published var markdownSource: String = ""
     @Published var fileURL: URL?
+    @Published var customCSS: String? {
+        didSet {
+            if let css = customCSS {
+                UserDefaults.standard.set(css, forKey: "customCSS")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "customCSS")
+            }
+        }
+    }
 
     private var fileWatcher: DispatchSourceFileSystemObject?
     private var reloadWorkItem: DispatchWorkItem?
 
     var fileName: String { fileURL?.lastPathComponent ?? "" }
+
+    init() {
+        customCSS = UserDefaults.standard.string(forKey: "customCSS")
+    }
 
     func openFile(url: URL) {
         loadContent(from: url)
@@ -83,5 +96,21 @@ final class AppState: ObservableObject {
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
         openFile(url: url)
+    }
+
+    nonisolated static let defaultCSS: String = {
+        guard let url = Bundle.module.url(forResource: "markdown", withExtension: "css"),
+              let css = try? String(contentsOf: url, encoding: .utf8) else {
+            return ""
+        }
+        return css
+    }()
+
+    var effectiveCSS: String {
+        customCSS ?? Self.defaultCSS
+    }
+
+    func resetCSS() {
+        customCSS = nil
     }
 }

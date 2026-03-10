@@ -8,6 +8,7 @@ final class AppState: ObservableObject {
 
     @Published var markdownSource: String = ""
     @Published var fileURL: URL?
+    @Published var showSettings = false
     @Published var customCSS: String? {
         didSet {
             if let css = customCSS {

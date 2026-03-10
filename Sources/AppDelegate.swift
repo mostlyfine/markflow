@@ -1,42 +1,53 @@
 import AppKit
 
+extension Notification.Name {
+    static let openMarkdownFile = Notification.Name("MarkFlow.openMarkdownFile")
+}
+
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
-    var appState: AppState? {
-        didSet {
-            if let url = pendingURL, let state = appState {
-                state.openFile(url: url)
-                pendingURL = nil
-            }
-        }
-    }
-
-    private var pendingURL: URL?
+    private var pendingURLs: [URL] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowDidBecomeKey(_:)),
+            name: NSWindow.didBecomeKeyNotification,
+            object: nil
+        )
         for arg in CommandLine.arguments.dropFirst() where !arg.hasPrefix("-") {
             let url = URL(fileURLWithPath: arg)
             if FileManager.default.fileExists(atPath: url.path),
                AppState.markdownExtensions.contains(url.pathExtension.lowercased()) {
-                openOrQueue(url)
+                pendingURLs.append(url)
                 break
             }
         }
     }
 
-    func application(_ application: NSApplication, open urls: [URL]) {
-        guard let url = urls.first,
-              AppState.markdownExtensions.contains(url.pathExtension.lowercased())
-        else { return }
-        openOrQueue(url)
+    @objc private func windowDidBecomeKey(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow else { return }
+        window.tabbingMode = .preferred
+        if !pendingURLs.isEmpty {
+            postOpenFile(pendingURLs.removeFirst())
+        }
     }
 
-    private func openOrQueue(_ url: URL) {
-        if let state = appState {
-            state.openFile(url: url)
-        } else {
-            pendingURL = url
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let valid = urls.filter { AppState.markdownExtensions.contains($0.pathExtension.lowercased()) }
+        if let first = valid.first {
+            postOpenFile(first)
         }
+        for url in valid.dropFirst() {
+            NSApp.sendAction(#selector(NSApplication.newWindowForTab(_:)), to: nil, from: nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self.postOpenFile(url)
+            }
+        }
+    }
+
+    private func postOpenFile(_ url: URL) {
+        NotificationCenter.default.post(name: .openMarkdownFile, object: nil, userInfo: ["url": url])
     }
 }

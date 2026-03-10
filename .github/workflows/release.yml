@@ -49,19 +49,19 @@ jobs:
           body: |
             ## MarkFlow ${{ steps.version.outputs.version }}
 
-            ### インストール方法
+            ### Installation
 
-            #### Homebrew（推奨）
+            #### Homebrew (recommended)
             ```bash
             brew install mostlyfine/markflow/markflow
             ```
 
-            #### 手動インストール
-            1. `MarkFlow.dmg` をダウンロード
-            2. DMGを開いて `MarkFlow.app` を `/Applications` にドラッグ
-            3. 初回起動時は **右クリック → 開く** でGatekeeperを回避
+            #### Manual install
+            1. Download `MarkFlow.dmg`
+            2. Open the DMG and drag `MarkFlow.app` to `/Applications`
+            3. On first launch, use **right-click → Open** to bypass Gatekeeper
 
-            > Ad-hoc署名のため、Gatekeeperの警告が表示されます。
+            > The app is distributed with an ad-hoc signature only. Gatekeeper will show a warning on first launch.
 
             ### SHA256
             ```

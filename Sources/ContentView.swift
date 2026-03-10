@@ -1,17 +1,24 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-private struct WindowTitleSetter: NSViewRepresentable {
+private struct WindowConfigurator: NSViewRepresentable {
     let title: String
+    @Binding var window: NSWindow?
     func makeNSView(context: Context) -> NSView { NSView() }
     func updateNSView(_ view: NSView, context: Context) {
-        DispatchQueue.main.async { view.window?.title = self.title }
+        DispatchQueue.main.async {
+            view.window?.title = self.title
+            if self.window !== view.window {
+                self.window = view.window
+            }
+        }
     }
 }
 
 struct ContentView: View {
-    @EnvironmentObject private var appState: AppState
+    @StateObject private var appState = AppState()
     @State private var isTargeted = false
+    @State private var hostingWindow: NSWindow?
 
     var body: some View {
         Group {
@@ -56,7 +63,10 @@ struct ContentView: View {
             }
             return true
         }
-        .background(WindowTitleSetter(title: appState.fileURL.map { "MarkFlow - \($0.lastPathComponent)" } ?? "MarkFlow"))
+        .background(WindowConfigurator(
+            title: appState.fileURL.map { "MarkFlow - \($0.lastPathComponent)" } ?? "MarkFlow",
+            window: $hostingWindow
+        ))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -65,6 +75,16 @@ struct ContentView: View {
                     Label("開く", systemImage: "folder")
                 }
             }
+        }
+        .focusedSceneObject(appState)
+        .sheet(isPresented: $appState.showSettings) {
+            CSSSettingsView(isPresented: $appState.showSettings)
+                .environmentObject(appState)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openMarkdownFile)) { notification in
+            guard hostingWindow?.isKeyWindow == true,
+                  let url = notification.userInfo?["url"] as? URL else { return }
+            appState.openFile(url: url)
         }
     }
 

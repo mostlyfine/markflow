@@ -3,40 +3,31 @@ import SwiftUI
 @main
 struct MarkFlowApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @StateObject private var appState = AppState()
+    @FocusedObject private var focusedAppState: AppState?
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environmentObject(appState)
-                .frame(minWidth: 700, minHeight: 500)
-                .onAppear {
-                    appDelegate.appState = appState
-                }
-                .sheet(isPresented: $appState.showSettings) {
-                    CSSSettingsView(isPresented: $appState.showSettings)
-                        .environmentObject(appState)
-                }
         }
         .commands {
             CommandGroup(replacing: .appSettings) {
-                Button("設定...") {
-                    appState.showSettings = true
-                }
-                .keyboardShortcut(",", modifiers: .command)
+                Button("設定...") { focusedAppState?.showSettings = true }
+                    .keyboardShortcut(",", modifiers: .command)
+                    .disabled(focusedAppState == nil)
             }
             CommandGroup(replacing: .newItem) {
-                Button("開く...") {
-                    appState.openFile()
+                Button("開く...") { focusedAppState?.openFile() }
+                    .keyboardShortcut("o", modifiers: .command)
+                    .disabled(focusedAppState == nil)
+                Button("新しいタブ") {
+                    NSApp.sendAction(#selector(NSApplication.newWindowForTab(_:)), to: nil, from: nil)
                 }
-                .keyboardShortcut("o", modifiers: .command)
+                .keyboardShortcut("t", modifiers: .command)
             }
             CommandGroup(after: .newItem) {
-                Button("再読み込み") {
-                    appState.reload()
-                }
-                .keyboardShortcut("r", modifiers: .control)
-                .disabled(appState.fileURL == nil)
+                Button("再読み込み") { focusedAppState?.reload() }
+                    .keyboardShortcut("r", modifiers: .control)
+                    .disabled(focusedAppState?.fileURL == nil)
             }
         }
     }

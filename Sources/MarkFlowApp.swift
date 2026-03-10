@@ -4,6 +4,7 @@ import SwiftUI
 struct MarkFlowApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var appState = AppState()
+    @State private var showSettings = false
 
     var body: some Scene {
         WindowGroup {
@@ -13,8 +14,18 @@ struct MarkFlowApp: App {
                 .onAppear {
                     appDelegate.appState = appState
                 }
+                .sheet(isPresented: $showSettings) {
+                    CSSSettingsView(isPresented: $showSettings)
+                        .environmentObject(appState)
+                }
         }
         .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("設定...") {
+                    showSettings = true
+                }
+                .keyboardShortcut(",", modifiers: .command)
+            }
             CommandGroup(replacing: .newItem) {
                 Button("開く...") {
                     appState.openFile()

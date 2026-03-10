@@ -41,31 +41,28 @@
 
 ## Installation
 
-### 1. Clone the repository
+### Option 1: Homebrew (recommended)
 
 ```bash
-git clone https://github.com/yourname/markflow.git
-cd markflow
+brew install mostlyfine/markflow/markflow
 ```
 
-### 2. Build & package the app
+> **Note**: The app is distributed with an ad-hoc signature only. On first launch, Gatekeeper will show a warning.
+> Use **right-click → Open** to bypass it, or run the following in Terminal to remove the quarantine attribute:
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/MarkFlow.app
+> ```
 
-```bash
-bash make_app.sh
-```
+### Option 2: Manual install
 
-This generates `dist/MarkFlow.app`.
+1. Download `MarkFlow.dmg` from the [Releases](https://github.com/mostlyfine/markflow/releases) page
+2. Open the DMG and drag `MarkFlow.app` to `/Applications`
+3. On first launch, use **right-click → Open** to bypass Gatekeeper
 
-### 3. Launch
+### Option 3: Build from source
 
-```bash
-open dist/MarkFlow.app
-```
-
-Or drag `dist/MarkFlow.app` into `/Applications`.
-
-> **Note**
-> The app is distributed with an ad-hoc signature only. On first launch, **right-click → Open** to bypass Gatekeeper manually.
+1. Clone the repository
+2. Run `bash scripts/build_release.sh` — this generates `dist/MarkFlow.dmg`
 
 ---
 
@@ -95,7 +92,9 @@ markflow/
 ├── Info.plist
 ├── Package.swift
 ├── Package.resolved
-└── make_app.sh                 # Build & bundle script
+└── scripts/
+    ├── make_app.sh             # Build & bundle script (dev use)
+    └── build_release.sh        # Universal Binary + DMG (release)
 ```
 
 ---
@@ -157,6 +156,18 @@ flowchart LR
 swift build -c release          # Build the release binary
 # Assemble dist/MarkFlow.app
 codesign --sign - --force --deep dist/MarkFlow.app  # Ad-hoc signing
+```
+
+```js
+animateToOverview: function(animationType) {
+    for (let w = 0; w < this._workspaces.length; w++) {
+        if (animationType == AnimationType.ZOOM)
+            this._workspaces[w].zoomToOverview();
+        else
+            this._workspaces[w].fadeToOverview();
+    }
+    this._updateWorkspaceActors(false);
+}
 ```
 
 ---

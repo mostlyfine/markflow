@@ -82,8 +82,8 @@ struct ContentView: View {
                 .environmentObject(appState)
         }
         .onReceive(NotificationCenter.default.publisher(for: .openMarkdownFile)) { notification in
-            guard hostingWindow?.isKeyWindow == true,
-                  let url = notification.userInfo?["url"] as? URL else { return }
+            if let window = hostingWindow, !window.isKeyWindow { return }
+            guard let url = notification.userInfo?["url"] as? URL else { return }
             appState.openFile(url: url)
         }
     }

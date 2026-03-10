@@ -29,22 +29,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func windowDidBecomeKey(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
         window.tabbingMode = .preferred
-        if !pendingURLs.isEmpty {
-            postOpenFile(pendingURLs.removeFirst())
-        }
+        dispatchPendingURLs()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
         let valid = urls.filter { AppState.markdownExtensions.contains($0.pathExtension.lowercased()) }
-        if let first = valid.first {
-            postOpenFile(first)
-        }
-        for url in valid.dropFirst() {
+        pendingURLs.append(contentsOf: valid)
+        dispatchPendingURLs()
+    }
+
+    private func dispatchPendingURLs() {
+        guard !pendingURLs.isEmpty, NSApp.keyWindow != nil else { return }
+        postOpenFile(pendingURLs.removeFirst())
+        for url in pendingURLs {
             NSApp.sendAction(#selector(NSApplication.newWindowForTab(_:)), to: nil, from: nil)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                 self.postOpenFile(url)
             }
         }
+        pendingURLs.removeAll()
     }
 
     private func postOpenFile(_ url: URL) {

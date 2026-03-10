@@ -20,5 +20,8 @@ cp "AppIcon.icns" "${BUNDLE}/Contents/Resources/"
 echo "▶ Ad-hoc signing..."
 codesign --sign - --force --deep "${BUNDLE}"
 
+echo "▶ Registering with Launch Services..."
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "${BUNDLE}"
+
 echo "✓ Done: ${BUNDLE}"
 echo "  Run: open ${BUNDLE}"

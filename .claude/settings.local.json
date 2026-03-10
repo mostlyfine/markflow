@@ -4,7 +4,8 @@
       "Bash(swift build:*)",
       "Bash(chmod +x:*)",
       "Bash(grep:*)",
-      "Bash(iconutil:*)"
+      "Bash(iconutil:*)",
+      "Bash(xargs ls:*)"
     ]
   }
 }

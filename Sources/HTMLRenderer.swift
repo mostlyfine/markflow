@@ -8,6 +8,8 @@ struct HTMLRenderer: MarkupVisitor {
     private var columnAlignments: [Table.ColumnAlignment?] = []
     private var currentColumn = 0
     private var isInTableHead = false
+    // Tracks used heading IDs for duplicate prevention
+    private var headingIDCounts: [String: Int] = [:]
 
     static func render(markdown: String) -> String {
         let document = Document(parsing: markdown)
@@ -30,7 +32,7 @@ struct HTMLRenderer: MarkupVisitor {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <style>
-        \(css)
+        \(Self.css)
         </style>
         </head>
         <body class="markdown-body">
@@ -45,10 +47,16 @@ struct HTMLRenderer: MarkupVisitor {
     mutating func visitHeading(_ heading: Heading) -> String {
         let n = heading.level
         let content = heading.children.map { visit($0) }.joined()
-        let id = heading.plainText
-            .lowercased()
-            .components(separatedBy: .whitespacesAndNewlines).joined(separator: "-")
-            .filter { $0.isLetter || $0.isNumber || $0 == "-" }
+        let baseID: String = {
+            let raw = heading.plainText
+                .lowercased()
+                .components(separatedBy: .whitespacesAndNewlines).joined(separator: "-")
+                .filter { $0.isLetter || $0.isNumber || $0 == "-" }
+            return raw.isEmpty ? "heading-\(n)" : raw
+        }()
+        let count = (headingIDCounts[baseID] ?? 0) + 1
+        headingIDCounts[baseID] = count
+        let id = count == 1 ? baseID : "\(baseID)-\(count)"
         return "<h\(n) id=\"\(id)\">\(content)</h\(n)>\n"
     }
 
@@ -203,10 +211,10 @@ struct HTMLRenderer: MarkupVisitor {
 
     // MARK: - CSS
 
-    private var css: String {
+    private static let css: String = {
         guard let url = Bundle.module.url(forResource: "markdown", withExtension: "css"),
               let content = try? String(contentsOf: url, encoding: .utf8)
         else { return "" }
         return content
-    }
+    }()
 }

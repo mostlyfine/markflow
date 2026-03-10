@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for arg in CommandLine.arguments.dropFirst() where !arg.hasPrefix("-") {
             let url = URL(fileURLWithPath: arg)
             if FileManager.default.fileExists(atPath: url.path),
-               ["md", "markdown", "mdown"].contains(url.pathExtension.lowercased()) {
+               AppState.markdownExtensions.contains(url.pathExtension.lowercased()) {
                 openOrQueue(url)
                 break
             }
@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let url = urls.first,
-              ["md", "markdown", "mdown"].contains(url.pathExtension.lowercased())
+              AppState.markdownExtensions.contains(url.pathExtension.lowercased())
         else { return }
         openOrQueue(url)
     }

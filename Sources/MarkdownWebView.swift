@@ -5,14 +5,12 @@ final class DroppableWKWebView: WKWebView {
     var onFileDrop: ((URL) -> Void)?
     var onTargetChanged: ((Bool) -> Void)?
 
-    private static let validExts = ["md", "markdown", "mdown"]
-
     private func isMarkdownFile(_ info: NSDraggingInfo) -> Bool {
         let pb = info.draggingPasteboard
         guard let urls = pb.readObjects(forClasses: [NSURL.self],
                                         options: [.urlReadingFileURLsOnly: true]) as? [URL]
         else { return false }
-        return urls.first.map { Self.validExts.contains($0.pathExtension.lowercased()) } ?? false
+        return urls.first.map { AppState.markdownExtensions.contains($0.pathExtension.lowercased()) } ?? false
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
@@ -33,12 +31,16 @@ final class DroppableWKWebView: WKWebView {
         super.draggingExited(sender)
     }
 
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        isMarkdownFile(sender) || super.prepareForDragOperation(sender)
+    }
+
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         let pb = sender.draggingPasteboard
         guard let urls = pb.readObjects(forClasses: [NSURL.self],
                                         options: [.urlReadingFileURLsOnly: true]) as? [URL],
               let url = urls.first,
-              Self.validExts.contains(url.pathExtension.lowercased())
+              AppState.markdownExtensions.contains(url.pathExtension.lowercased())
         else { return super.performDragOperation(sender) }
         onTargetChanged?(false)
         onFileDrop?(url)
@@ -56,6 +58,11 @@ struct MarkdownWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> DroppableWKWebView {
         let webView = DroppableWKWebView()
+        // WKWebView の既存ドラッグ登録型にファイルURLを追加（上書きしない）
+        let existing = webView.registeredDraggedTypes
+        if !existing.contains(.fileURL) {
+            webView.registerForDraggedTypes(existing + [.fileURL])
+        }
         webView.navigationDelegate = context.coordinator
         webView.onFileDrop = onFileDrop
         webView.onTargetChanged = onTargetChanged
@@ -66,10 +73,14 @@ struct MarkdownWebView: NSViewRepresentable {
         webView.onFileDrop = onFileDrop
         webView.onTargetChanged = onTargetChanged
         let html = HTMLRenderer.render(markdown: markdown)
+        guard html != context.coordinator.lastRenderedHTML else { return }
+        context.coordinator.lastRenderedHTML = html
         webView.loadHTMLString(html, baseURL: baseURL)
     }
 
     class Coordinator: NSObject, WKNavigationDelegate {
+        var lastRenderedHTML: String?
+
         func webView(
             _ webView: WKWebView,
             decidePolicyFor action: WKNavigationAction,

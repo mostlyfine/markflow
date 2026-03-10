@@ -41,7 +41,7 @@ struct ContentView: View {
             provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier) { item, _ in
                 guard let data = item as? Data,
                       let url = URL(dataRepresentation: data, relativeTo: nil),
-                      ["md", "markdown", "mdown"].contains(url.pathExtension.lowercased())
+                      AppState.markdownExtensions.contains(url.pathExtension.lowercased())
                 else { return }
                 DispatchQueue.main.async { appState.openFile(url: url) }
             }

@@ -4,10 +4,13 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class AppState: ObservableObject {
+    nonisolated static let markdownExtensions = ["md", "markdown", "mdown"]
+
     @Published var markdownSource: String = ""
     @Published var fileURL: URL?
 
     private var fileWatcher: DispatchSourceFileSystemObject?
+    private var reloadWorkItem: DispatchWorkItem?
 
     var fileName: String { fileURL?.lastPathComponent ?? "" }
 
@@ -55,7 +58,10 @@ final class AppState: ObservableObject {
                     self.startWatching(url: url)
                 }
             } else {
-                self.reload()
+                self.reloadWorkItem?.cancel()
+                let item = DispatchWorkItem { [weak self] in self?.reload() }
+                self.reloadWorkItem = item
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: item)
             }
         }
         source.setCancelHandler { close(fd) }
@@ -70,11 +76,7 @@ final class AppState: ObservableObject {
 
     func openFile() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [
-            UTType(filenameExtension: "md") ?? .plainText,
-            UTType(filenameExtension: "markdown") ?? .plainText,
-            UTType(filenameExtension: "mdown") ?? .plainText,
-        ]
+        panel.allowedContentTypes = Self.markdownExtensions.compactMap { UTType(filenameExtension: $0) }
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false

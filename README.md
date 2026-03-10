@@ -41,31 +41,29 @@
 
 ## Installation
 
-### 1. Clone the repository
+### Option 1: Homebrew（推奨）
 
 ```bash
-git clone https://github.com/yourname/markflow.git
-cd markflow
+brew install mostlyfine/markflow/markflow
 ```
 
-### 2. Build & package the app
+> **注意**: Ad-hoc署名のため、初回起動時にGatekeeperの警告が表示されます。
+> **右クリック → 開く** を選択して起動してください。
+> またはターミナルで以下を実行して隔離属性を解除できます：
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/MarkFlow.app
+> ```
 
-```bash
-bash make_app.sh
-```
+### Option 2: 手動インストール
 
-This generates `dist/MarkFlow.app`.
+1. [Releases](https://github.com/mostlyfine/markflow/releases) から `MarkFlow.dmg` をダウンロード
+2. DMGを開いて `MarkFlow.app` を `/Applications` にドラッグ
+3. 初回起動時は **右クリック → 開く** でGatekeeperを回避
 
-### 3. Launch
+### Option 3: ソースからビルド
 
-```bash
-open dist/MarkFlow.app
-```
-
-Or drag `dist/MarkFlow.app` into `/Applications`.
-
-> **Note**
-> The app is distributed with an ad-hoc signature only. On first launch, **right-click → Open** to bypass Gatekeeper manually.
+1. リポジトリをクローン
+2. `bash build_release.sh` を実行（`dist/MarkFlow.dmg` が生成される）
 
 ---
 

@@ -33,7 +33,7 @@ jobs:
       - name: Build Universal Binary & DMG
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        run: bash build_release.sh
+        run: bash scripts/build_release.sh
 
       - name: Read SHA256
         id: sha256

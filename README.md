@@ -63,7 +63,7 @@ brew install mostlyfine/markflow/markflow
 ### Option 3: ソースからビルド
 
 1. リポジトリをクローン
-2. `bash build_release.sh` を実行（`dist/MarkFlow.dmg` が生成される）
+2. `bash scripts/build_release.sh` を実行（`dist/MarkFlow.dmg` が生成される）
 
 ---
 
@@ -93,7 +93,9 @@ markflow/
 ├── Info.plist
 ├── Package.swift
 ├── Package.resolved
-└── make_app.sh                 # Build & bundle script
+└── scripts/
+    ├── make_app.sh             # Build & bundle script (dev use)
+    └── build_release.sh        # Universal Binary + DMG (release)
 ```
 
 ---

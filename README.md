@@ -101,25 +101,26 @@ markflow/
 
 ## Architecture
 
-```
-File picker / Drop
-        │
-        ▼
-    AppState              ← Monitors file changes via DispatchSource
-        │ markdownSource (String)
-        ▼
-  HTMLRenderer            ← Parses with apple/swift-markdown → generates HTML
-        │ html (String)
-        ▼
-  MarkdownWebView         ← Renders via WKWebView
+```mermaid
+flowchart TD
+    FP["File picker / Drop"] --> AS
+
+    AS["**AppState**\nMonitors file changes via DispatchSource"]
+    AS -->|"markdownSource: String"| HR
+
+    HR["**HTMLRenderer**\nParses with swift-markdown → generates HTML"]
+    HR -->|"html: String"| MWV
+
+    MWV["**MarkdownWebView**\nRenders via WKWebView"]
 ```
 
 ### How Live Reload Works
 
-File descriptor changes are monitored using `DispatchSource.makeFileSystemObjectSource`.
-
-- **Regular writes** (`write` event): reload with a 150 ms debounce
-- **Atomic writes** (e.g. vim) (`rename` / `delete` event): close the descriptor, then re-watch and reload after 100 ms
+```mermaid
+flowchart LR
+    FS[File System] -->|write event| DB["Debounce 150 ms"] --> RL[Reload]
+    FS -->|"rename / delete event\n(atomic write e.g. vim)"| CL["Close descriptor\nRe-watch"] -->|100 ms| RL
+```
 
 ---
 
@@ -143,6 +144,7 @@ File descriptor changes are monitored using `DispatchSource.makeFileSystemObject
 - [x] Block quotes
 - [x] Thematic breaks
 - [x] HTML blocks / Inline HTML
+- [x] Mermaid diagrams (via mermaid.js)
 - [ ] Footnotes
 - [ ] Syntax highlighting
 

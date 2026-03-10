@@ -5,7 +5,10 @@
       "Bash(chmod +x:*)",
       "Bash(grep:*)",
       "Bash(iconutil:*)",
-      "Bash(xargs ls:*)"
+      "Bash(xargs ls:*)",
+      "Bash(npm pack:*)",
+      "Read(//private/tmp/**)",
+      "Bash(npm install --prefix /tmp/mermaid-tmp mermaid@11 --silent)"
     ]
   }
 }

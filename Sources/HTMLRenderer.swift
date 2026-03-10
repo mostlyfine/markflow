@@ -10,6 +10,8 @@ struct HTMLRenderer: MarkupVisitor {
     private var isInTableHead = false
     // Tracks used heading IDs for duplicate prevention
     private var headingIDCounts: [String: Int] = [:]
+    // Set to true when a mermaid block is encountered
+    private var hasMermaid = false
 
     static func render(markdown: String) -> String {
         let document = Document(parsing: markdown)
@@ -25,6 +27,15 @@ struct HTMLRenderer: MarkupVisitor {
 
     mutating func visitDocument(_ document: Document) -> String {
         let body = document.children.map { visit($0) }.joined()
+        let mermaidScripts = hasMermaid ? """
+        <script>\(Self.mermaidJS)</script>
+        <script>
+        (function() {
+          var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          mermaid.initialize({ startOnLoad: true, theme: isDark ? 'dark' : 'default' });
+        })();
+        </script>
+        """ : ""
         return """
         <!DOCTYPE html>
         <html>
@@ -37,6 +48,7 @@ struct HTMLRenderer: MarkupVisitor {
         </head>
         <body class="markdown-body">
         \(body)
+        \(mermaidScripts)
         </body>
         </html>
         """
@@ -71,6 +83,10 @@ struct HTMLRenderer: MarkupVisitor {
     }
 
     mutating func visitCodeBlock(_ codeBlock: CodeBlock) -> String {
+        if codeBlock.language?.lowercased() == "mermaid" {
+            hasMermaid = true
+            return "<div class=\"mermaid\">\(esc(codeBlock.code))</div>\n"
+        }
         let lang = codeBlock.language.map { " class=\"language-\($0)\"" } ?? ""
         return "<pre><code\(lang)>\(esc(codeBlock.code))</code></pre>\n"
     }
@@ -213,6 +229,15 @@ struct HTMLRenderer: MarkupVisitor {
 
     private static let css: String = {
         guard let url = Bundle.module.url(forResource: "markdown", withExtension: "css"),
+              let content = try? String(contentsOf: url, encoding: .utf8)
+        else { return "" }
+        return content
+    }()
+
+    // MARK: - Mermaid JS
+
+    private static let mermaidJS: String = {
+        guard let url = Bundle.module.url(forResource: "mermaid.min", withExtension: "js"),
               let content = try? String(contentsOf: url, encoding: .utf8)
         else { return "" }
         return content

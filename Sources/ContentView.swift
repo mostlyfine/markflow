@@ -81,6 +81,13 @@ struct ContentView: View {
             CSSSettingsView(isPresented: $appState.showSettings)
                 .environmentObject(appState)
         }
+        .task {
+            // コールドスタート時: Apple Event で受け取ったファイルURLを消費
+            if let url = AppDelegate.initialFileURL {
+                AppDelegate.initialFileURL = nil
+                appState.openFile(url: url)
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .openMarkdownFile)) { notification in
             if let window = hostingWindow, !window.isKeyWindow { return }
             guard let url = notification.userInfo?["url"] as? URL else { return }

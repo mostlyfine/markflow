@@ -41,29 +41,28 @@
 
 ## Installation
 
-### Option 1: Homebrew（推奨）
+### Option 1: Homebrew (recommended)
 
 ```bash
 brew install mostlyfine/markflow/markflow
 ```
 
-> **注意**: Ad-hoc署名のため、初回起動時にGatekeeperの警告が表示されます。
-> **右クリック → 開く** を選択して起動してください。
-> またはターミナルで以下を実行して隔離属性を解除できます：
+> **Note**: The app is distributed with an ad-hoc signature only. On first launch, Gatekeeper will show a warning.
+> Use **right-click → Open** to bypass it, or run the following in Terminal to remove the quarantine attribute:
 > ```bash
 > xattr -dr com.apple.quarantine /Applications/MarkFlow.app
 > ```
 
-### Option 2: 手動インストール
+### Option 2: Manual install
 
-1. [Releases](https://github.com/mostlyfine/markflow/releases) から `MarkFlow.dmg` をダウンロード
-2. DMGを開いて `MarkFlow.app` を `/Applications` にドラッグ
-3. 初回起動時は **右クリック → 開く** でGatekeeperを回避
+1. Download `MarkFlow.dmg` from the [Releases](https://github.com/mostlyfine/markflow/releases) page
+2. Open the DMG and drag `MarkFlow.app` to `/Applications`
+3. On first launch, use **right-click → Open** to bypass Gatekeeper
 
-### Option 3: ソースからビルド
+### Option 3: Build from source
 
-1. リポジトリをクローン
-2. `bash scripts/build_release.sh` を実行（`dist/MarkFlow.dmg` が生成される）
+1. Clone the repository
+2. Run `bash scripts/build_release.sh` — this generates `dist/MarkFlow.dmg`
 
 ---
 
@@ -157,6 +156,18 @@ flowchart LR
 swift build -c release          # Build the release binary
 # Assemble dist/MarkFlow.app
 codesign --sign - --force --deep dist/MarkFlow.app  # Ad-hoc signing
+```
+
+```js
+animateToOverview: function(animationType) {
+    for (let w = 0; w < this._workspaces.length; w++) {
+        if (animationType == AnimationType.ZOOM)
+            this._workspaces[w].zoomToOverview();
+        else
+            this._workspaces[w].fadeToOverview();
+    }
+    this._updateWorkspaceActors(false);
+}
 ```
 
 ---

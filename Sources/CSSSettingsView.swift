@@ -16,14 +16,14 @@ struct CSSSettingsView: View {
                 .border(Color.secondary.opacity(0.3), width: 1)
 
             HStack {
-                Button("Reset") {
+                Button("リセット") {
                     draftCSS = AppState.defaultCSS
                 }
                 Spacer()
-                Button("Cancel") {
+                Button("キャンセル") {
                     isPresented = false
                 }
-                Button("Save") {
+                Button("保存") {
                     appState.customCSS = draftCSS
                     isPresented = false
                 }

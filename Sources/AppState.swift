@@ -110,8 +110,4 @@ final class AppState: ObservableObject {
     var effectiveCSS: String {
         customCSS ?? Self.defaultCSS
     }
-
-    func resetCSS() {
-        customCSS = nil
-    }
 }

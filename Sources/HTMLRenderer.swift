@@ -12,10 +12,12 @@ struct HTMLRenderer: MarkupVisitor {
     private var headingIDCounts: [String: Int] = [:]
     // Set to true when a mermaid block is encountered
     private var hasMermaid = false
+    private var externalCSS: String? = nil
 
-    static func render(markdown: String) -> String {
+    static func render(markdown: String, css: String? = nil) -> String {
         let document = Document(parsing: markdown)
         var renderer = HTMLRenderer()
+        renderer.externalCSS = css
         return renderer.visit(document)
     }
 
@@ -43,7 +45,7 @@ struct HTMLRenderer: MarkupVisitor {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <style>
-        \(Self.css)
+        \(externalCSS ?? Self.css)
         </style>
         </head>
         <body class="markdown-body">

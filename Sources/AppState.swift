@@ -17,7 +17,7 @@ final class AppState: ObservableObject {
     func openFile(url: URL) {
         loadContent(from: url)
         fileURL = url
-startWatching(url: url)
+        startWatching(url: url)
     }
 
     func reload() {

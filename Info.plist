@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>MarkdwnViewer</string>
+	<string>MarkFlow</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.example.markdwn-viewer</string>
+	<string>com.example.markflow</string>
 	<key>CFBundleName</key>
-	<string>MarkdwnViewer</string>
+	<string>MarkFlow</string>
 	<key>CFBundleDisplayName</key>
-	<string>Markdwn Viewer</string>
+	<string>MarkFlow</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>CFBundleShortVersionString</key>

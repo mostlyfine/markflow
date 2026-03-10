@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MarkdwnViewerApp: App {
+struct MarkFlowApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var appState = AppState()
 

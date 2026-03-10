@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-APP_NAME="MarkdwnViewer"
+APP_NAME="MarkFlow"
 DIST_DIR="dist"
 BUNDLE="${DIST_DIR}/${APP_NAME}.app"
 

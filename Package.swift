@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "MarkdwnViewer",
+    name: "MarkFlow",
     platforms: [.macOS(.v14)],
     dependencies: [
         .package(url: "https://github.com/apple/swift-markdown.git", branch: "main"),
     ],
     targets: [
         .executableTarget(
-            name: "MarkdwnViewer",
+            name: "MarkFlow",
             dependencies: [
                 .product(name: "Markdown", package: "swift-markdown"),
             ],

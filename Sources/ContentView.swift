@@ -1,6 +1,14 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+private struct WindowTitleSetter: NSViewRepresentable {
+    let title: String
+    func makeNSView(context: Context) -> NSView { NSView() }
+    func updateNSView(_ view: NSView, context: Context) {
+        DispatchQueue.main.async { view.window?.title = self.title }
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject private var appState: AppState
     @State private var isTargeted = false
@@ -47,6 +55,7 @@ struct ContentView: View {
             }
             return true
         }
+        .background(WindowTitleSetter(title: appState.fileURL.map { "MarkFlow - \($0.lastPathComponent)" } ?? "MarkFlow"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {

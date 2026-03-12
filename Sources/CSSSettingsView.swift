@@ -31,7 +31,7 @@ struct CSSSettingsView: View {
             }
         }
         .padding()
-        .frame(minWidth: 600, minHeight: 500)
+        .frame(minWidth: 600, minHeight: 800)
         .onAppear {
             draftCSS = appState.effectiveCSS
         }

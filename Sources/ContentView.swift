@@ -34,7 +34,7 @@ struct ContentView: View {
                 )
             }
         }
-        .frame(minWidth: 700, minHeight: 500)
+        .frame(minWidth: 600, minHeight: 800)
         .overlay {
             if isTargeted {
                 RoundedRectangle(cornerRadius: 12)

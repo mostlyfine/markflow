@@ -9,6 +9,7 @@ struct MarkFlowApp: App {
         WindowGroup {
             ContentView()
         }
+        .defaultSize(width: 600, height: 800)
         .commands {
             CommandGroup(replacing: .appSettings) {
                 Button("設定...") { focusedAppState?.showSettings = true }

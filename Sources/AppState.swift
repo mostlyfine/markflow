@@ -32,6 +32,7 @@ final class AppState: ObservableObject {
         loadContent(from: url)
         fileURL = url
         startWatching(url: url)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func reload() {

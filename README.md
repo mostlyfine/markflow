@@ -158,18 +158,6 @@ swift build -c release          # Build the release binary
 codesign --sign - --force --deep dist/MarkFlow.app  # Ad-hoc signing
 ```
 
-```js
-animateToOverview: function(animationType) {
-    for (let w = 0; w < this._workspaces.length; w++) {
-        if (animationType == AnimationType.ZOOM)
-            this._workspaces[w].zoomToOverview();
-        else
-            this._workspaces[w].fadeToOverview();
-    }
-    this._updateWorkspaceActors(false);
-}
-```
-
 ---
 
 ## License

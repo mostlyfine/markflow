@@ -17,6 +17,7 @@ struct CSSSettingsView: View {
 
             HStack {
                 Button("リセット") {
+                    appState.customCSS = nil
                     draftCSS = AppState.defaultCSS
                 }
                 Spacer()
